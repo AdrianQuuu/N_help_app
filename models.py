@@ -12,19 +12,19 @@ class User(Base):
     email = Column(String, unique=True, index=True) #email użytkownika
     hashed_password = Column(String) #zahashowane hasło użytkownika
     latitude = Column(Float, nullable=True) #szerokość geograficzna użytkownika
-    logitude = Column(Float, nullable=True) #długość geograficzna użytkownika
+    longitude = Column(Float, nullable=True) #długość geograficzna użytkownika
 
 
 
 class Request(Base):
-    __tablename__ = "reguests" #nazwa tabeli w bazie danych
+    __tablename__ = "requests" #nazwa tabeli w bazie danych
     id = Column(Integer, primary_key=True, index=True) #id zgłoszenia
     user_id = Column(Integer, ForeignKey("users.id")) #id użytkownika zgłaszającego
-    title = Column(String, index=True) #tytuł zgłoszenia
-    description = Column(String, index=True) #opis zgłoszenia
-    latitude = Column(Float) #szerokość geograficzna zgłoszenia
-    logitude = Column(Float) #długość geograficzna zgłoszenia
-    radius_km = Column(Float) #promień zgłoszenia w km
+    title = Column(String, index=True, nullable=False) #tytuł zgłoszenia
+    description = Column(String, index=True, nullable=False) #opis zgłoszenia
+    latitude = Column(Float, nullable=False) #szerokość geograficzna zgłoszenia
+    longitude = Column(Float, nullable=False) #długość geograficzna zgłoszenia
+    radius_km = Column(Float, nullable=False) #promień zgłoszenia w km
 
     user = relationship("User") #relacja z modelem użytkownika
 
@@ -47,7 +47,7 @@ class RequestCreate(BaseModel):
     title: str
     description: str
     latitude: float
-    logitude: float
+    longitude: float
     radius_km: float
 
 class RequestResponse(BaseModel):
@@ -56,4 +56,4 @@ class RequestResponse(BaseModel):
 
     class Config:
         orm_mode = True
-        
+

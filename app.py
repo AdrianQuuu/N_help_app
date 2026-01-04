@@ -18,8 +18,6 @@ SECRET_KEY = "testy1234" #klucz do tworzenia tokenów
 ALGORITHM = "HS256" #algorytm do tworzenia tokenów
 ACCESS_TOKEN_EXPIRE_MINUTES = 60    #czas ważności tokenu w minutach
 
-#hashowanie haseł
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
 # Tworzenie tabel w bazie danych
@@ -104,6 +102,12 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(db_user)
     return db_user
+
+   
+   
+   
+    #hashowanie haseł
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 @app.get("/users/{user_id}", response_model=UserResponse)
 def get_user(user_id: int, db: Session = Depends(get_db)):
