@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, Float, ForeignKey
 from sqlalchemy.orm import relationship
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, EmailStr
 from database import Base
 
 
@@ -9,7 +9,7 @@ class User(Base):
     __tablename__ = "users" #nazwa tabeli w bazie danych
     id = Column(Integer, primary_key=True, index=True) #id użytkownika
     name = Column(String, index=True) #nazwa użytkownika
-    email = Column(String, unique=True, index=True) #email użytkownika
+    email = Column(EmailStr, unique=True, index=True) #email użytkownika
     hashed_password = Column(String) #zahashowane hasło użytkownika
     latitude = Column(Float, nullable=True) #szerokość geograficzna użytkownika
     longitude = Column(Float, nullable=True) #długość geograficzna użytkownika
@@ -32,16 +32,28 @@ class Request(Base):
 #modele pydantic dla użytkownika
 class UserCreate(BaseModel):
     name: str
-    email: str
-    password: str
+    email: EmailStr
+    password: str = Field(..., max_length=72)
 
+class UserRead(BaseModel):
+    id: int
+    name: str
+    email: EmailStr
+
+    class Config:
+        from_attributes = True # pydantic v2, pozwala czytać dane z modeli sqlalchemy
+     
+
+# Schemat do odpowiedzi (bez hasła)
 class UserResponse(BaseModel):
     id: int
     name: str
-    email: str
+    email: EmailStr
 
     class Config:
-        orm_mode = True
+        from_attributes = True  # Pydantic v2, zamiast orm_mode
+
+
 
 class RequestCreate(BaseModel):
     title: str
@@ -55,5 +67,5 @@ class RequestResponse(BaseModel):
     user_id: int
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
