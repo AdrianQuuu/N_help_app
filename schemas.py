@@ -1,19 +1,31 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel
 
-#do tworzenia użytkownika
-
+# -------------------
+# DO TWORZENIA UŻYTKOWNIKA
+# -------------------
 class UserCreate(BaseModel):
     name: str
-    email: EmailStr
+    email: str
     password: str
 
-#do odpowiedzi z danymi użytkownika
+# -------------------
+# DO ODPOWIEDZI API (bez hasła)
+# -------------------
+class UserResponse(BaseModel):
+    id: int
+    name: str
+    email: str
+
+    class Config:
+        from_attributes = True  # Pydantic v2
+
+# -------------------
+# DO ODCZYTU UŻYTKOWNIKA (GET)
+# -------------------
 class UserRead(BaseModel):
     id: int
     name: str
-    email: EmailStr
+    email: str
 
     class Config:
-        from_attributes = True # pydantic v2, pozwala czytać dane z modeli sqlalchemy
-
-
+        from_attributes = True  # Pydantic v2

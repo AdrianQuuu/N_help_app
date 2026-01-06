@@ -2,14 +2,19 @@ from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
+# ---- Konfiguracja bazy danych ----
+DATABASE_URL = "postgresql://fastapi_user:FastAPI123@localhost/fastabi_db"  # adres bazy w PostgreSQL
 
-DATABASE_URL = "postgresql://fastapi_user:FastAPI123@localhost/fastapi_db" # połączenie z bazą danych 
+# Tworzenie silnika bazy danych
+engine = create_engine(DATABASE_URL)
 
-engine = create_engine(DATABASE_URL) # silnik bazy danych
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine) #autocommit - automatyczne zatwierdzanie transakcji, autoflush - automatyczne odświeżanie sesji
-Base = declarative_base() #baza klas modeli, czyli klasa bazowa dla wszystkich modeli bazy danych
+# Konfiguracja sesji
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
+# Bazowa klasa dla modeli
+Base = declarative_base()
 
+# Funkcja zwracająca sesję bazy danych
 def get_db():
     db = SessionLocal()
     try:

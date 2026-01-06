@@ -1,60 +1,58 @@
 from sqlalchemy import Column, Integer, String, Float, ForeignKey
 from sqlalchemy.orm import relationship
-from pydantic import BaseModel, Field, EmailStr
+from pydantic import BaseModel, Field
 from database import Base
 
+# -------------------
+# MODELE SQLALCHEMY
+# -------------------
 
-# Model bazy danych dla użytkownika
 class User(Base):
-    __tablename__ = "users" #nazwa tabeli w bazie danych
-    id = Column(Integer, primary_key=True, index=True) #id użytkownika
-    name = Column(String, index=True) #nazwa użytkownika
-    email = Column(EmailStr, unique=True, index=True) #email użytkownika
-    hashed_password = Column(String) #zahashowane hasło użytkownika
-    latitude = Column(Float, nullable=True) #szerokość geograficzna użytkownika
-    longitude = Column(Float, nullable=True) #długość geograficzna użytkownika
-
+    __tablename__ = "users"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, index=True)
+    email = Column(String, unique=True, index=True)
+    hashed_password = Column(String)
+    latitude = Column(Float, nullable=True)
+    longitude = Column(Float, nullable=True)
 
 
 class Request(Base):
-    __tablename__ = "requests" #nazwa tabeli w bazie danych
-    id = Column(Integer, primary_key=True, index=True) #id zgłoszenia
-    user_id = Column(Integer, ForeignKey("users.id")) #id użytkownika zgłaszającego
-    title = Column(String, index=True, nullable=False) #tytuł zgłoszenia
-    description = Column(String, index=True, nullable=False) #opis zgłoszenia
-    latitude = Column(Float, nullable=False) #szerokość geograficzna zgłoszenia
-    longitude = Column(Float, nullable=False) #długość geograficzna zgłoszenia
-    radius_km = Column(Float, nullable=False) #promień zgłoszenia w km
+    __tablename__ = "requests"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    title = Column(String, index=True, nullable=False)
+    description = Column(String, index=True, nullable=False)
+    latitude = Column(Float, nullable=False)
+    longitude = Column(Float, nullable=False)
+    radius_km = Column(Float, nullable=False)
+    
+    user = relationship("User")
 
-    user = relationship("User") #relacja z modelem użytkownika
 
+# -------------------
+# MODELE Pydantic
+# -------------------
 
-#modele pydantic dla użytkownika
+# Użytkownik do tworzenia
 class UserCreate(BaseModel):
     name: str
-    email: EmailStr
+    email: str
     password: str = Field(..., max_length=72)
 
-class UserRead(BaseModel):
-    id: int
-    name: str
-    email: EmailStr
-
-    class Config:
-        from_attributes = True # pydantic v2, pozwala czytać dane z modeli sqlalchemy
-     
-
-# Schemat do odpowiedzi (bez hasła)
+# Użytkownik do zwracania w API (bez hasła)
 class UserResponse(BaseModel):
     id: int
     name: str
-    email: EmailStr
+    email: str
 
     class Config:
-        from_attributes = True  # Pydantic v2, zamiast orm_mode
+        from_attributes = True  # Pydantic v2
 
 
-
+# Zgłoszenie do tworzenia
 class RequestCreate(BaseModel):
     title: str
     description: str
@@ -62,10 +60,15 @@ class RequestCreate(BaseModel):
     longitude: float
     radius_km: float
 
+# Zgłoszenie do zwracania w API
 class RequestResponse(BaseModel):
     id: int
     user_id: int
+    title: str
+    description: str
+    latitude: float
+    longitude: float
+    radius_km: float
 
     class Config:
-        from_attributes = True
-
+        from_attributes = True  # Pydantic v2
